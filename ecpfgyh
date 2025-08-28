@@ -20,28 +20,63 @@ OpenButton.TextSize = 20
 OpenButton.Font = Enum.Font.GothamBold
 OpenButton.Parent = ScreenGui
 
+-- Функция для перемещения GUI
+local function MakeDraggable(gui, handle)
+    local dragging = false
+    local dragInput, dragStart, startPos
+    
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = gui.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    
+    handle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+            dragInput = input
+        end
+    end)
+    
+    game:GetService("UserInputService").InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
 -- Основное меню (изначально скрыто)
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainMenu"
-MainFrame.Size = UDim2.new(0, 200, 0, 250)
-MainFrame.Position = UDim2.new(0, 60, 0.5, -125)
+MainFrame.Size = UDim2.new(0, 220, 0, 290) -- Увеличили высоту для новой кнопки
+MainFrame.Position = UDim2.new(0, 60, 0.5, -145)
 MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 MainFrame.BorderSizePixel = 0
 MainFrame.Visible = false
 MainFrame.Parent = ScreenGui
 
--- Заголовок меню
+-- Заголовок меню (будет handle для перемещения)
 local Title = Instance.new("TextLabel")
 Title.Name = "Title"
 Title.Size = UDim2.new(1, 0, 0, 40)
 Title.Position = UDim2.new(0, 0, 0, 0)
 Title.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 Title.BorderSizePixel = 0
-Title.Text = "TimurkaHub"
+Title.Text = "TimurkaHub - Drag Me"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 18
+Title.TextSize = 16
 Title.Font = Enum.Font.GothamBold
 Title.Parent = MainFrame
+
+-- Делаем заголовок перемещаемым
+MakeDraggable(MainFrame, Title)
 
 -- Кнопка закрытия
 local CloseButton = Instance.new("TextButton")
@@ -64,7 +99,7 @@ ButtonsFrame.Position = UDim2.new(0, 10, 0, 45)
 ButtonsFrame.BackgroundTransparency = 1
 ButtonsFrame.Parent = MainFrame
 
--- Функции для кнопок
+-- Функция для создания кнопок
 local function CreateToggleButton(name, yPosition)
     local button = Instance.new("TextButton")
     button.Name = name .. "Btn"
@@ -86,13 +121,15 @@ local SpeedBtn = CreateToggleButton("Speed", 0)
 local JumpBtn = CreateToggleButton("Jump", 45)
 local NoclipBtn = CreateToggleButton("Noclip", 90)
 local InfiniteJumpBtn = CreateToggleButton("InfJump", 135)
+local GodModeBtn = CreateToggleButton("GodMode", 180) -- Новая кнопка GodMode
 
 -- Состояния функций
 local States = {
     Speed = false,
     Jump = false,
     Noclip = false,
-    InfJump = false
+    InfJump = false,
+    GodMode = false
 }
 
 -- Получаем персонажа
@@ -158,43 +195,21 @@ local function ToggleInfiniteJump()
     end
 end
 
--- Бесконечный прыжок
-game:GetService("UserInputService").JumpRequest:Connect(function()
-    if States.InfJump then
-        Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
-    end
-end)
-
--- Обработчики кликов
-OpenButton.MouseButton1Click:Connect(function()
-    MainFrame.Visible = true
-    OpenButton.Visible = false
-end)
-
-CloseButton.MouseButton1Click:Connect(function()
-    MainFrame.Visible = false
-    OpenButton.Visible = true
-end)
-
-SpeedBtn.MouseButton1Click:Connect(ToggleSpeed)
-JumpBtn.MouseButton1Click:Connect(ToggleJump)
-NoclipBtn.MouseButton1Click:Connect(ToggleNoclip)
-InfiniteJumpBtn.MouseButton1Click:Connect(ToggleInfiniteJump)
-
--- Авто-обновление при смерти
-Character:WaitForChild("Humanoid").Died:Connect(function()
-    for state in pairs(States) do
-        States[state] = false
-    end
-    
-    SpeedBtn.Text = "Speed: OFF"
-    SpeedBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-    JumpBtn.Text = "Jump: OFF"
-    JumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-    NoclipBtn.Text = "Noclip: OFF"
-    NoclipBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-    InfiniteJumpBtn.Text = "InfJump: OFF"
-    InfiniteJumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-end)
-
-print("TimurkaHub GUI loaded! Click 'T' button to open menu")
+-- Функция GodMode
+local function ToggleGodMode()
+    States.GodMode = not States.GodMode
+    if States.GodMode then
+        -- Включаем бессмертие
+        if Humanoid then
+            Humanoid.Name = "1"
+            local FakeHumanoid = Humanoid:Clone()
+            FakeHumanoid.Parent = Character
+            FakeHumanoid.Name = "Humanoid"
+            wait()
+            Humanoid:Destroy()
+            
+            -- Отключаем урон
+            for _, part in pairs(Character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanTouch = false
+                    part.CanQuery = f
