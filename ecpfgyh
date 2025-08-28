@@ -1,0 +1,200 @@
+local Player = game:GetService("Players").LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- Создаем основной экран
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "TimurkaHub"
+ScreenGui.Parent = PlayerGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Иконка для открытия меню (видна всегда)
+local OpenButton = Instance.new("TextButton")
+OpenButton.Name = "OpenBtn"
+OpenButton.Size = UDim2.new(0, 50, 0, 50)
+OpenButton.Position = UDim2.new(0, 10, 0.5, -25)
+OpenButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+OpenButton.BorderSizePixel = 0
+OpenButton.Text = "T"
+OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.TextSize = 20
+OpenButton.Font = Enum.Font.GothamBold
+OpenButton.Parent = ScreenGui
+
+-- Основное меню (изначально скрыто)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainMenu"
+MainFrame.Size = UDim2.new(0, 200, 0, 250)
+MainFrame.Position = UDim2.new(0, 60, 0.5, -125)
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+-- Заголовок меню
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Title.BorderSizePixel = 0
+Title.Text = "TimurkaHub"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+-- Кнопка закрытия
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseBtn"
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0, 5)
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.BorderSizePixel = 0
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 16
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Parent = MainFrame
+
+-- Контейнер для кнопок
+local ButtonsFrame = Instance.new("Frame")
+ButtonsFrame.Name = "ButtonsFrame"
+ButtonsFrame.Size = UDim2.new(1, -20, 1, -50)
+ButtonsFrame.Position = UDim2.new(0, 10, 0, 45)
+ButtonsFrame.BackgroundTransparency = 1
+ButtonsFrame.Parent = MainFrame
+
+-- Функции для кнопок
+local function CreateToggleButton(name, yPosition)
+    local button = Instance.new("TextButton")
+    button.Name = name .. "Btn"
+    button.Size = UDim2.new(1, 0, 0, 40)
+    button.Position = UDim2.new(0, 0, 0, yPosition)
+    button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    button.BorderSizePixel = 0
+    button.Text = name .. ": OFF"
+    button.TextColor3 = Color3.fromRGB(255, 100, 100)
+    button.TextSize = 16
+    button.Font = Enum.Font.Gotham
+    button.Parent = ButtonsFrame
+    
+    return button
+end
+
+-- Создаем кнопки
+local SpeedBtn = CreateToggleButton("Speed", 0)
+local JumpBtn = CreateToggleButton("Jump", 45)
+local NoclipBtn = CreateToggleButton("Noclip", 90)
+local InfiniteJumpBtn = CreateToggleButton("InfJump", 135)
+
+-- Состояния функций
+local States = {
+    Speed = false,
+    Jump = false,
+    Noclip = false,
+    InfJump = false
+}
+
+-- Получаем персонажа
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+
+-- Функции тогглов
+local function ToggleSpeed()
+    States.Speed = not States.Speed
+    if States.Speed then
+        Humanoid.WalkSpeed = 50
+        SpeedBtn.Text = "Speed: ON"
+        SpeedBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        Humanoid.WalkSpeed = 16
+        SpeedBtn.Text = "Speed: OFF"
+        SpeedBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+local function ToggleJump()
+    States.Jump = not States.Jump
+    if States.Jump then
+        Humanoid.JumpPower = 100
+        JumpBtn.Text = "Jump: ON"
+        JumpBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        Humanoid.JumpPower = 50
+        JumpBtn.Text = "Jump: OFF"
+        JumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+local function ToggleNoclip()
+    States.Noclip = not States.Noclip
+    if States.Noclip then
+        for _, part in pairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+        NoclipBtn.Text = "Noclip: ON"
+        NoclipBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        for _, part in pairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+        NoclipBtn.Text = "Noclip: OFF"
+        NoclipBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+local function ToggleInfiniteJump()
+    States.InfJump = not States.InfJump
+    if States.InfJump then
+        InfiniteJumpBtn.Text = "InfJump: ON"
+        InfiniteJumpBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        InfiniteJumpBtn.Text = "InfJump: OFF"
+        InfiniteJumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+-- Бесконечный прыжок
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if States.InfJump then
+        Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- Обработчики кликов
+OpenButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    OpenButton.Visible = false
+end)
+
+CloseButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    OpenButton.Visible = true
+end)
+
+SpeedBtn.MouseButton1Click:Connect(ToggleSpeed)
+JumpBtn.MouseButton1Click:Connect(ToggleJump)
+NoclipBtn.MouseButton1Click:Connect(ToggleNoclip)
+InfiniteJumpBtn.MouseButton1Click:Connect(ToggleInfiniteJump)
+
+-- Авто-обновление при смерти
+Character:WaitForChild("Humanoid").Died:Connect(function()
+    for state in pairs(States) do
+        States[state] = false
+    end
+    
+    SpeedBtn.Text = "Speed: OFF"
+    SpeedBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    JumpBtn.Text = "Jump: OFF"
+    JumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    NoclipBtn.Text = "Noclip: OFF"
+    NoclipBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    InfiniteJumpBtn.Text = "InfJump: OFF"
+    InfiniteJumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+end)
+
+print("TimurkaHub GUI loaded! Click 'T' button to open menu")
