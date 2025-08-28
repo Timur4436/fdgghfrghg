@@ -1,24 +1,20 @@
 local Player = game:GetService("Players").LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
+-- Ждем полной загрузки игры
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+-- Даем время на загрузку персонажа
+wait(2)
+
 -- Создаем основной экран
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "TimurkaHub"
 ScreenGui.Parent = PlayerGui
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
--- Иконка для открытия меню (видна всегда)
-local OpenButton = Instance.new("TextButton")
-OpenButton.Name = "OpenBtn"
-OpenButton.Size = UDim2.new(0, 50, 0, 50)
-OpenButton.Position = UDim2.new(0, 10, 0.5, -25)
-OpenButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-OpenButton.BorderSizePixel = 0
-OpenButton.Text = "T"
-OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-OpenButton.TextSize = 20
-OpenButton.Font = Enum.Font.GothamBold
-OpenButton.Parent = ScreenGui
+ScreenGui.ResetOnSpawn = false
 
 -- Функция для перемещения GUI
 local function MakeDraggable(gui, handle)
@@ -52,17 +48,34 @@ local function MakeDraggable(gui, handle)
     end)
 end
 
+-- Иконка для открытия меню (видна всегда)
+local OpenButton = Instance.new("TextButton")
+OpenButton.Name = "OpenBtn"
+OpenButton.Size = UDim2.new(0, 50, 0, 50)
+OpenButton.Position = UDim2.new(0, 10, 0, 10) -- Простая позиция
+OpenButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+OpenButton.BorderColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.BorderSizePixel = 2
+OpenButton.Text = "T"
+OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.TextSize = 20
+OpenButton.Font = Enum.Font.GothamBold
+OpenButton.ZIndex = 10
+OpenButton.Parent = ScreenGui
+
 -- Основное меню (изначально скрыто)
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainMenu"
-MainFrame.Size = UDim2.new(0, 220, 0, 290) -- Увеличили высоту для новой кнопки
-MainFrame.Position = UDim2.new(0, 60, 0.5, -145)
+MainFrame.Size = UDim2.new(0, 220, 0, 290)
+MainFrame.Position = UDim2.new(0, 70, 0, 10)
 MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-MainFrame.BorderSizePixel = 0
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(100, 100, 100)
 MainFrame.Visible = false
+MainFrame.ZIndex = 5
 MainFrame.Parent = ScreenGui
 
--- Заголовок меню (будет handle для перемещения)
+-- Заголовок меню
 local Title = Instance.new("TextLabel")
 Title.Name = "Title"
 Title.Size = UDim2.new(1, 0, 0, 40)
@@ -73,6 +86,7 @@ Title.Text = "TimurkaHub - Drag Me"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.TextSize = 16
 Title.Font = Enum.Font.GothamBold
+Title.ZIndex = 6
 Title.Parent = MainFrame
 
 -- Делаем заголовок перемещаемым
@@ -89,6 +103,7 @@ CloseButton.Text = "X"
 CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 CloseButton.TextSize = 16
 CloseButton.Font = Enum.Font.GothamBold
+CloseButton.ZIndex = 6
 CloseButton.Parent = MainFrame
 
 -- Контейнер для кнопок
@@ -97,6 +112,7 @@ ButtonsFrame.Name = "ButtonsFrame"
 ButtonsFrame.Size = UDim2.new(1, -20, 1, -50)
 ButtonsFrame.Position = UDim2.new(0, 10, 0, 45)
 ButtonsFrame.BackgroundTransparency = 1
+ButtonsFrame.ZIndex = 6
 ButtonsFrame.Parent = MainFrame
 
 -- Функция для создания кнопок
@@ -106,11 +122,13 @@ local function CreateToggleButton(name, yPosition)
     button.Size = UDim2.new(1, 0, 0, 40)
     button.Position = UDim2.new(0, 0, 0, yPosition)
     button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-    button.BorderSizePixel = 0
+    button.BorderSizePixel = 1
+    button.BorderColor3 = Color3.fromRGB(100, 100, 100)
     button.Text = name .. ": OFF"
     button.TextColor3 = Color3.fromRGB(255, 100, 100)
     button.TextSize = 16
     button.Font = Enum.Font.Gotham
+    button.ZIndex = 7
     button.Parent = ButtonsFrame
     
     return button
@@ -121,7 +139,7 @@ local SpeedBtn = CreateToggleButton("Speed", 0)
 local JumpBtn = CreateToggleButton("Jump", 45)
 local NoclipBtn = CreateToggleButton("Noclip", 90)
 local InfiniteJumpBtn = CreateToggleButton("InfJump", 135)
-local GodModeBtn = CreateToggleButton("GodMode", 180) -- Новая кнопка GodMode
+local GodModeBtn = CreateToggleButton("GodMode", 180)
 
 -- Состояния функций
 local States = {
@@ -133,83 +151,22 @@ local States = {
 }
 
 -- Получаем персонажа
-local Character = Player.Character or Player.CharacterAdded:Wait()
-local Humanoid = Character:WaitForChild("Humanoid")
+local Character
+local Humanoid
 
--- Функции тогглов
-local function ToggleSpeed()
-    States.Speed = not States.Speed
-    if States.Speed then
-        Humanoid.WalkSpeed = 50
-        SpeedBtn.Text = "Speed: ON"
-        SpeedBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
-    else
-        Humanoid.WalkSpeed = 16
-        SpeedBtn.Text = "Speed: OFF"
-        SpeedBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-    end
+local function SetupCharacter()
+    Character = Player.Character or Player.CharacterAdded:Wait()
+    Humanoid = Character:WaitForChild("Humanoid")
 end
 
-local function ToggleJump()
-    States.Jump = not States.Jump
-    if States.Jump then
-        Humanoid.JumpPower = 100
-        JumpBtn.Text = "Jump: ON"
-        JumpBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
-    else
-        Humanoid.JumpPower = 50
-        JumpBtn.Text = "Jump: OFF"
-        JumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-    end
-end
-
-local function ToggleNoclip()
-    States.Noclip = not States.Noclip
-    if States.Noclip then
-        for _, part in pairs(Character:GetDescendants()) do
-            if part:IsA("BasePart") then
-                part.CanCollide = false
-            end
-        end
-        NoclipBtn.Text = "Noclip: ON"
-        NoclipBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
-    else
-        for _, part in pairs(Character:GetDescendants()) do
-            if part:IsA("BasePart") then
-                part.CanCollide = true
-            end
-        end
-        NoclipBtn.Text = "Noclip: OFF"
-        NoclipBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-    end
-end
-
-local function ToggleInfiniteJump()
-    States.InfJump = not States.InfJump
-    if States.InfJump then
-        InfiniteJumpBtn.Text = "InfJump: ON"
-        InfiniteJumpBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
-    else
-        InfiniteJumpBtn.Text = "InfJump: OFF"
-        InfiniteJumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-    end
-end
-
--- Функция GodMode
+-- Защищенная функция GodMode
 local function ToggleGodMode()
     States.GodMode = not States.GodMode
     if States.GodMode then
-        -- Включаем бессмертие
-        if Humanoid then
-            Humanoid.Name = "1"
-            local FakeHumanoid = Humanoid:Clone()
-            FakeHumanoid.Parent = Character
-            FakeHumanoid.Name = "Humanoid"
-            wait()
-            Humanoid:Destroy()
-            
-            -- Отключаем урон
-            for _, part in pairs(Character:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    part.CanTouch = false
-                    part.CanQuery = f
+        GodModeBtn.Text = "GodMode: ON"
+        GodModeBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+        print("GodMode: ON - Damage protection enabled")
+    else
+        GodModeBtn.Text = "GodMode: OFF"
+        GodModeBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+        print("GodMode: OFF")
