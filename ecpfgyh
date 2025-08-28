@@ -1,78 +1,33 @@
 local Player = game:GetService("Players").LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
--- Ждем полной загрузки игры
-if not game:IsLoaded() then
-    game.Loaded:Wait()
-end
-
--- Даем время на загрузку персонажа
-wait(2)
-
 -- Создаем основной экран
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "TimurkaHub"
 ScreenGui.Parent = PlayerGui
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.ResetOnSpawn = false
-
--- Функция для перемещения GUI
-local function MakeDraggable(gui, handle)
-    local dragging = false
-    local dragInput, dragStart, startPos
-    
-    handle.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
-            dragStart = input.Position
-            startPos = gui.Position
-            input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragging = false
-                end
-            end)
-        end
-    end)
-    
-    handle.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement then
-            dragInput = input
-        end
-    end)
-    
-    game:GetService("UserInputService").InputChanged:Connect(function(input)
-        if input == dragInput and dragging then
-            local delta = input.Position - dragStart
-            gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        end
-    end)
-end
 
 -- Иконка для открытия меню (видна всегда)
 local OpenButton = Instance.new("TextButton")
 OpenButton.Name = "OpenBtn"
 OpenButton.Size = UDim2.new(0, 50, 0, 50)
-OpenButton.Position = UDim2.new(0, 10, 0, 10) -- Простая позиция
+OpenButton.Position = UDim2.new(0, 10, 0.5, -25)
 OpenButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-OpenButton.BorderColor3 = Color3.fromRGB(255, 255, 255)
-OpenButton.BorderSizePixel = 2
+OpenButton.BorderSizePixel = 0
 OpenButton.Text = "T"
 OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 OpenButton.TextSize = 20
 OpenButton.Font = Enum.Font.GothamBold
-OpenButton.ZIndex = 10
 OpenButton.Parent = ScreenGui
 
 -- Основное меню (изначально скрыто)
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainMenu"
-MainFrame.Size = UDim2.new(0, 220, 0, 290)
-MainFrame.Position = UDim2.new(0, 70, 0, 10)
+MainFrame.Size = UDim2.new(0, 200, 0, 250)
+MainFrame.Position = UDim2.new(0, 60, 0.5, -125)
 MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-MainFrame.BorderSizePixel = 2
-MainFrame.BorderColor3 = Color3.fromRGB(100, 100, 100)
+MainFrame.BorderSizePixel = 0
 MainFrame.Visible = false
-MainFrame.ZIndex = 5
 MainFrame.Parent = ScreenGui
 
 -- Заголовок меню
@@ -82,15 +37,11 @@ Title.Size = UDim2.new(1, 0, 0, 40)
 Title.Position = UDim2.new(0, 0, 0, 0)
 Title.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 Title.BorderSizePixel = 0
-Title.Text = "TimurkaHub - Drag Me"
+Title.Text = "TimurkaHub"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 16
+Title.TextSize = 18
 Title.Font = Enum.Font.GothamBold
-Title.ZIndex = 6
 Title.Parent = MainFrame
-
--- Делаем заголовок перемещаемым
-MakeDraggable(MainFrame, Title)
 
 -- Кнопка закрытия
 local CloseButton = Instance.new("TextButton")
@@ -103,7 +54,6 @@ CloseButton.Text = "X"
 CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 CloseButton.TextSize = 16
 CloseButton.Font = Enum.Font.GothamBold
-CloseButton.ZIndex = 6
 CloseButton.Parent = MainFrame
 
 -- Контейнер для кнопок
@@ -112,23 +62,20 @@ ButtonsFrame.Name = "ButtonsFrame"
 ButtonsFrame.Size = UDim2.new(1, -20, 1, -50)
 ButtonsFrame.Position = UDim2.new(0, 10, 0, 45)
 ButtonsFrame.BackgroundTransparency = 1
-ButtonsFrame.ZIndex = 6
 ButtonsFrame.Parent = MainFrame
 
--- Функция для создания кнопок
+-- Функции для кнопок
 local function CreateToggleButton(name, yPosition)
     local button = Instance.new("TextButton")
     button.Name = name .. "Btn"
     button.Size = UDim2.new(1, 0, 0, 40)
     button.Position = UDim2.new(0, 0, 0, yPosition)
     button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-    button.BorderSizePixel = 1
-    button.BorderColor3 = Color3.fromRGB(100, 100, 100)
+    button.BorderSizePixel = 0
     button.Text = name .. ": OFF"
     button.TextColor3 = Color3.fromRGB(255, 100, 100)
     button.TextSize = 16
     button.Font = Enum.Font.Gotham
-    button.ZIndex = 7
     button.Parent = ButtonsFrame
     
     return button
@@ -139,34 +86,115 @@ local SpeedBtn = CreateToggleButton("Speed", 0)
 local JumpBtn = CreateToggleButton("Jump", 45)
 local NoclipBtn = CreateToggleButton("Noclip", 90)
 local InfiniteJumpBtn = CreateToggleButton("InfJump", 135)
-local GodModeBtn = CreateToggleButton("GodMode", 180)
 
 -- Состояния функций
 local States = {
     Speed = false,
     Jump = false,
     Noclip = false,
-    InfJump = false,
-    GodMode = false
+    InfJump = false
 }
 
 -- Получаем персонажа
-local Character
-local Humanoid
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
 
-local function SetupCharacter()
-    Character = Player.Character or Player.CharacterAdded:Wait()
-    Humanoid = Character:WaitForChild("Humanoid")
+-- Функции тогглов
+local function ToggleSpeed()
+    States.Speed = not States.Speed
+    if States.Speed then
+        Humanoid.WalkSpeed = 50
+        SpeedBtn.Text = "Speed: ON"
+        SpeedBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        Humanoid.WalkSpeed = 16
+        SpeedBtn.Text = "Speed: OFF"
+        SpeedBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
 end
 
--- Защищенная функция GodMode
-local function ToggleGodMode()
-    States.GodMode = not States.GodMode
-    if States.GodMode then
-        GodModeBtn.Text = "GodMode: ON"
-        GodModeBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
-        print("GodMode: ON - Damage protection enabled")
+local function ToggleJump()
+    States.Jump = not States.Jump
+    if States.Jump then
+        Humanoid.JumpPower = 100
+        JumpBtn.Text = "Jump: ON"
+        JumpBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
     else
-        GodModeBtn.Text = "GodMode: OFF"
-        GodModeBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
-        print("GodMode: OFF")
+        Humanoid.JumpPower = 50
+        JumpBtn.Text = "Jump: OFF"
+        JumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+local function ToggleNoclip()
+    States.Noclip = not States.Noclip
+    if States.Noclip then
+        for _, part in pairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+        NoclipBtn.Text = "Noclip: ON"
+        NoclipBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        for _, part in pairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+        NoclipBtn.Text = "Noclip: OFF"
+        NoclipBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+local function ToggleInfiniteJump()
+    States.InfJump = not States.InfJump
+    if States.InfJump then
+        InfiniteJumpBtn.Text = "InfJump: ON"
+        InfiniteJumpBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        InfiniteJumpBtn.Text = "InfJump: OFF"
+        InfiniteJumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+-- Бесконечный прыжок
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if States.InfJump then
+        Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- Обработчики кликов
+OpenButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    OpenButton.Visible = false
+end)
+
+CloseButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    OpenButton.Visible = true
+end)
+
+SpeedBtn.MouseButton1Click:Connect(ToggleSpeed)
+JumpBtn.MouseButton1Click:Connect(ToggleJump)
+NoclipBtn.MouseButton1Click:Connect(ToggleNoclip)
+InfiniteJumpBtn.MouseButton1Click:Connect(ToggleInfiniteJump)
+
+-- Авто-обновление при смерти
+Character:WaitForChild("Humanoid").Died:Connect(function()
+    for state in pairs(States) do
+        States[state] = false
+    end
+    
+    SpeedBtn.Text = "Speed: OFF"
+    SpeedBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    JumpBtn.Text = "Jump: OFF"
+    JumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    NoclipBtn.Text = "Noclip: OFF"
+    NoclipBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    InfiniteJumpBtn.Text = "InfJump: OFF"
+    InfiniteJumpBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+end)
+
+print("TimurkaHub GUI loaded! Click 'T' button to open menu")
